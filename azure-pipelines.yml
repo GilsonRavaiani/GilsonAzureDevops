@@ -1,0 +1,34 @@
+trigger:
+- main
+
+variables:
+- group: Azure_Devops_Docker
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+# 1. Instalar Node.js
+- task: NodeTool@0
+  inputs:
+    versionSpec: '20.x'
+  displayName: 'Instalar Node.js'
+
+# 2. Instalar dependências NPM
+- script: |
+    npm install
+  displayName: 'Instalar dependências'
+
+# 3. Login no Docker Hub
+- script: |
+    echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+  displayName: 'Login no Docker Hub'
+  env:
+    DOCKER_USERNAME: $(DOCKER_USERNAME)
+    DOCKER_PASSWORD: $(DOCKER_PASSWORD)
+
+# 4. Build e Push da imagem Docker
+- script: |
+    docker build -t gilsonravaiani/gilsonravaiani2026:latest .
+    docker push gilsonravaiani/gilsonravaiani2026:latest
+  displayName: 'Build e Push da Imagem Docker'
